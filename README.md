@@ -57,3 +57,8 @@ The real file name stays at the end, so syntax detection keeps working.
 - Currently favorites break when renamed/moving/deleting the original files
 
 Contributions welcome.
+
+
+## Development
+
+- Run tests: `ddev exec python3 -m unittest discover -s tests`
