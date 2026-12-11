@@ -1,2 +1,59 @@
-# sublime-sidebar-favorites
-Favorite file handling in the SublimeText sidebar
+# Sidebar favorites for Sublime Text
+
+Manage favorite files in Sublime Text's sidebar.
+
+This allows to keep files close without keeping them open cluttering the open tabs list.
+
+
+## Installation
+
+Copy the `SidebarFavorites` folder into your Packages folder (`Preferences → Browse Packages…`, usually `~/.config/sublime-text/Packages/`).
+Requires Sublime Text 4.
+
+
+## Usage
+
+Search for 'Sidebar favorites' in the command palette, or right click a file to:
+- mark as favorite
+- change favorite group… (allows to create new groups as well)
+- remove as favorite (only removes the favorite, not the real file)
+
+Some things work without an explicit feature:
+- rename or delete a group: right click to rename/delete as a regular directory
+
+Add keyboard shortcuts via `Preferences > Key Bindings`:
+
+```json
+[
+    { "keys": ["ctrl+alt+f"], "command": "sidebar_favorites_mark" },
+    { "keys": ["ctrl+alt+g"], "command": "sidebar_favorites_change" },
+    { "keys": ["ctrl+alt+shift+f"], "command": "sidebar_favorites_remove" }
+]
+```
+
+
+## Implementation details
+
+As Sublime doesn't allow custom elements in the sidebar, it manages favorites using a real directory with symlinks to the favorite files.
+Each project gets its own favorites directory. Inside are symlinks to the real files, organized in directories for grouping favorites.
+There is no other storage: this directory is the whole state.
+
+```
+~/.config/sublime-text/SidebarFavorites/<project-name>-<hash>/
+    Foo.php  -> /path/to/app/Foo.php (no group)
+    Config/                          (a group)
+        .env -> /path/to/.env        (inside a group)
+```
+
+When two favorites in the same group have the same name, the new one gets a prefix.
+E.g. `admin › index.php`, based on the parent folders needed to resolve the conflict.
+The real file name stays at the end, so syntax detection keeps working.
+
+
+## Future improvements
+
+- Currently 'Goto Anything' will show both the favorite and the original
+- Currently the favorite file is shown as opened from the favorite location instead of the original location
+- Currently favorites break when renamed/moving/deleting the original files
+
+Contributions welcome.
