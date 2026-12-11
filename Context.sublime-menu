@@ -1,0 +1,7 @@
+[
+    { "caption": "-", "id": "sidebar_favorites" },
+    { "caption": "Mark as favorite", "command": "sidebar_favorites_mark" },
+    { "caption": "Change favorite group…", "command": "sidebar_favorites_change" },
+    { "caption": "Remove as favorite", "command": "sidebar_favorites_remove" },
+    { "caption": "Open favorite's original", "command": "sidebar_favorites_open_original" }
+]

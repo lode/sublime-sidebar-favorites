@@ -70,7 +70,7 @@ def unique_link_name(destination_directory, project_file):
 
 
 def get_selected_files(window, files):
-    # files from the sidebar menu, otherwise the active file (keybindings, Command Palette)
+    # files from the sidebar menu, otherwise the active file (editor menu, keybindings, Command Palette)
     if files:
         return files
 
@@ -292,7 +292,7 @@ class SidebarFavoritesOpenOriginalCommand(sublime_plugin.WindowCommand):
             sublime.status_message("SidebarFavorites: not opened via a favorite")
             return
 
-        # from a keybinding or the Command Palette it acts on the active view,
+        # outside the sidebar it acts on the active view,
         # which has to be remembered before opening the original changes the active view
         link_view = None if files else self.window.active_view()
 
