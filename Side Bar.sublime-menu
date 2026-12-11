@@ -2,5 +2,6 @@
     { "caption": "-", "id": "sidebar_favorites" },
     { "caption": "Mark as favorite", "command": "sidebar_favorites_mark", "args": { "files": [] } },
     { "caption": "Change favorite group…", "command": "sidebar_favorites_change", "args": { "files": [] } },
-    { "caption": "Remove as favorite", "command": "sidebar_favorites_remove", "args": { "files": [] } }
+    { "caption": "Remove as favorite", "command": "sidebar_favorites_remove", "args": { "files": [] } },
+    { "caption": "Open favorite's original", "command": "sidebar_favorites_open_original", "args": { "files": [] } }
 ]

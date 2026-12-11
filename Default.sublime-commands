@@ -1,5 +1,6 @@
 [
     { "caption": "Sidebar Favorites: mark current file", "command": "sidebar_favorites_mark" },
     { "caption": "Sidebar Favorites: change group…", "command": "sidebar_favorites_change" },
-    { "caption": "Sidebar Favorites: remove as favorite", "command": "sidebar_favorites_remove" }
+    { "caption": "Sidebar Favorites: remove as favorite", "command": "sidebar_favorites_remove" },
+    { "caption": "Sidebar Favorites: open original", "command": "sidebar_favorites_open_original" }
 ]

@@ -17,6 +17,7 @@ Search for 'Sidebar favorites' in the command palette, or right click a file to:
 - mark as favorite
 - change favorite group… (allows to create new groups as well)
 - remove as favorite (only removes the favorite, not the real file)
+- open favorite's original (prevents duplicate open files, see limitations)
 
 Some things work without an explicit feature:
 - rename or delete a group: right click to rename/delete as a regular directory
@@ -25,11 +26,19 @@ Add keyboard shortcuts via `Preferences > Key Bindings`:
 
 ```json
 [
-    { "keys": ["ctrl+alt+f"], "command": "sidebar_favorites_mark" },
+    { "keys": ["alt+f"], "command": "sidebar_favorites_mark" },
+    { "keys": ["alt+shift+f"], "command": "sidebar_favorites_remove" },
     { "keys": ["ctrl+alt+g"], "command": "sidebar_favorites_change" },
-    { "keys": ["ctrl+alt+shift+f"], "command": "sidebar_favorites_remove" }
+    { "keys": ["ctrl+alt+o"], "command": "sidebar_favorites_open_original" }
 ]
 ```
+
+### Limitations
+
+The favorite and the original file stay as separate files.
+They can both appear in open tabs, searches, some go-to commands, etc.
+
+To limit the impact a bit, it is best to open the original file (via right click or command).
 
 
 ## Implementation details

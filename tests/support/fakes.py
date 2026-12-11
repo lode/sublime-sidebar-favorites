@@ -5,11 +5,19 @@ import copy
 
 class FakeView:
 
-    def __init__(self, file_name):
+    def __init__(self, file_name, dirty=False):
         self.view_file_name = file_name
+        self.dirty = dirty
+        self.closed = False
 
     def file_name(self):
         return self.view_file_name
+
+    def is_dirty(self):
+        return self.dirty
+
+    def close(self):
+        self.closed = True
 
 
 class FakeWindow:
@@ -19,6 +27,7 @@ class FakeWindow:
         self.sublime_project_file = sublime_project_file
         self.sublime_project_data = sublime_project_data
         self.active_view_instance = None
+        self.opened_files = []
         self.quick_panel = None
         self.input_panel = None
 
@@ -35,6 +44,11 @@ class FakeWindow:
 
     def active_view(self):
         return self.active_view_instance
+
+    def open_file(self, file_name):
+        # like Sublime, the opened file becomes the active view
+        self.opened_files.append(file_name)
+        self.active_view_instance = FakeView(file_name)
 
     def show_quick_panel(self, items, on_done, placeholder=None):
         self.quick_panel = {"items": items, "on_done": on_done}

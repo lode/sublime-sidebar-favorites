@@ -277,3 +277,59 @@ class SidebarFavoritesRemoveCommand(sublime_plugin.WindowCommand):
     def is_visible(self, files=None):
         # if currently marked as favorite
         return bool(get_selected_favorite_links(self.window, files))
+
+
+class SidebarFavoritesOpenOriginalCommand(sublime_plugin.WindowCommand):
+    # open the project file of a favorite link, instead of the link itself
+
+    def run(self, files=None):
+        favorites_directory = require_favorites_directory(self.window)
+        if not favorites_directory:
+            return
+
+        favorite_links = self.selected_favorite_links(files, favorites_directory)
+        if not favorite_links:
+            sublime.status_message("SidebarFavorites: not opened via a favorite")
+            return
+
+        # from a keybinding or the Command Palette it acts on the active view,
+        # which has to be remembered before opening the original changes the active view
+        link_view = None if files else self.window.active_view()
+
+        opened_project_files = []
+        for favorite_link in favorite_links:
+            # a broken link: the project file was renamed or deleted
+            project_file = os.path.realpath(favorite_link)
+            if not os.path.isfile(project_file):
+                sublime.status_message("SidebarFavorites: original no longer exists: {}".format(project_file))
+                continue
+
+            self.window.open_file(project_file)
+            opened_project_files.append(project_file)
+
+        if not link_view or not opened_project_files:
+            return
+
+        # replace the link's tab by the original, unless closing it would lose unsaved changes
+        if link_view.is_dirty():
+            sublime.status_message("SidebarFavorites: kept the link's tab, it has unsaved changes")
+            return
+
+        link_view.close()
+
+    def selected_favorite_links(self, files, favorites_directory):
+        # only favorite links themselves: a project file already is the original
+        favorite_links = [
+            selected_file for selected_file in get_selected_files(self.window, files)
+            if is_inside_directory(selected_file, favorites_directory) and os.path.islink(selected_file)
+        ]
+
+        return favorite_links
+
+    def is_visible(self, files=None):
+        favorites_directory = get_favorites_directory(self.window)
+        if not favorites_directory:
+            return False
+
+        # if opened via a favorite link
+        return bool(self.selected_favorite_links(files, favorites_directory))
