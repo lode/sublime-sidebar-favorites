@@ -6,7 +6,7 @@ This allows to keep files close without keeping them open cluttering the open ta
 
 ![Sublime's sidebar with favorites as a regular directory, and a few favorites organized in groups](screenshot.png)
 
-Requires Sublime Text 4.
+Requires Sublime Text 4 and Linux/Mac.
 
 
 ## Usage
@@ -67,6 +67,7 @@ And to not index it so some go-to functions exclude the favorites.
 - Currently favorites break when renamed/moving/deleting the original files
 - Currently the options are not available in the tab menu's right-click
 - Currently split layouts are not supported
+- Currently Windows is not supported
 
 Contributions welcome.
 
