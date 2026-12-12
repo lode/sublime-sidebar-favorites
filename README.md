@@ -56,6 +56,8 @@ There is no other storage: this directory is the whole state.
 
 When two favorites in the same group would use the same name, it prompts for a new name.
 
+The project's settings file is adjusted to add the favorites directory, and to not index it so some go-to functions exclude it.
+
 
 ## Future improvements
 

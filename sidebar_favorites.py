@@ -172,8 +172,16 @@ class SidebarFavoritesMarkCommand(sublime_plugin.WindowCommand):
             os.path.normpath(os.path.join(sublime_project_directory, os.path.expanduser(folder["path"])))
             for folder in sublime_project_folders
         ]
+        # keep the links out of the symbol index (Goto Symbol in Project, Goto Definition):
+        # the project files are indexed already, the links would list every symbol twice
         if favorites_directory not in sublime_project_folder_paths:
-            sublime_project_folders.insert(0, {"name": DIRECTORY_NAME, "path": favorites_directory, "follow_symlinks": True})
+            favorites_folder = {
+                "name": DIRECTORY_NAME,
+                "path": favorites_directory,
+                "follow_symlinks": True,
+                "index_exclude_patterns": ["*"],
+            }
+            sublime_project_folders.insert(0, favorites_folder)
             self.window.set_project_data(sublime_project_data)
 
         project_files = [os.path.abspath(available_project_file) for available_project_file in available_project_files]

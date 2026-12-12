@@ -22,7 +22,12 @@ class MarkCommandTest(SidebarFavoritesTestCase):
         self.mark_command.run(files=[self.create_project_file("x.php")])
 
         sublime_project_folders = self.window.sublime_project_data["folders"]
-        favorites_folder = {"name": "★ Favorites", "path": self.favorites_directory, "follow_symlinks": True}
+        favorites_folder = {
+            "name": "★ Favorites",
+            "path": self.favorites_directory,
+            "follow_symlinks": True,
+            "index_exclude_patterns": ["*"],
+        }
         self.assertEqual(sublime_project_folders, [favorites_folder, {"path": "."}])
 
     def test_mark_creates_absolute_link_to_project_file(self):
