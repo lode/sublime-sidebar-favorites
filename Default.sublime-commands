@@ -2,5 +2,13 @@
     { "caption": "Sidebar Favorites: mark current file", "command": "sidebar_favorites_mark" },
     { "caption": "Sidebar Favorites: change group…", "command": "sidebar_favorites_change" },
     { "caption": "Sidebar Favorites: remove as favorite", "command": "sidebar_favorites_remove" },
-    { "caption": "Sidebar Favorites: open original", "command": "sidebar_favorites_open_original" }
+    { "caption": "Sidebar Favorites: open original", "command": "sidebar_favorites_open_original" },
+    {
+        "caption": "Preferences: Sidebar Favorites Settings",
+        "command": "edit_settings",
+        "args": {
+            "base_file": "${packages}/SidebarFavorites/SidebarFavorites.sublime-settings",
+            "default": "{\n\t$0\n}\n"
+        }
+    }
 ]

@@ -57,10 +57,21 @@ def is_valid_name(name):
     return valid
 
 
+def refresh_sidebar(window):
+    # experimental: Sublime's file watcher might sometimes miss changes to links, e.g. a link moved into a just created group
+    settings = sublime.load_settings("SidebarFavorites.sublime-settings")
+    if not settings.get("refresh_folders_after_change"):
+        return
+
+    sublime.status_message("SidebarFavorites: refreshing folder list")
+    window.run_command("refresh_folder_list")
+
+
 def place_favorite_links(window, favorite_placements, destination_directory, destination_label, finished_status_message):
     # `favorite_placements`: `(link_name, place_link)` pairs, where `place_link(link_path)` creates or moves the link
     # one at a time: a name conflict waits for the input panel before moving on
     if not favorite_placements:
+        refresh_sidebar(window)
         sublime.status_message(finished_status_message)
         return
 
@@ -86,6 +97,8 @@ def place_favorite_links(window, favorite_placements, destination_directory, des
         place(typed_link_name)
 
     def on_cancel():
+        # the files placed before the cancel are changed already
+        refresh_sidebar(window)
         sublime.status_message("SidebarFavorites: cancelled, the remaining files are unchanged")
 
     # `lexists` also counts broken links, which would otherwise block creating or moving the link
@@ -306,6 +319,7 @@ class SidebarFavoritesRemoveCommand(sublime_plugin.WindowCommand):
 
             os.remove(favorite_link)
 
+        refresh_sidebar(self.window)
         sublime.status_message("SidebarFavorites: removed as favorite")
 
     def is_visible(self, files=None):

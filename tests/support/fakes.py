@@ -28,6 +28,7 @@ class FakeWindow:
         self.sublime_project_data = sublime_project_data
         self.active_view_instance = None
         self.opened_files = []
+        self.commands = []
         self.quick_panel = None
         self.input_panel = None
 
@@ -49,6 +50,9 @@ class FakeWindow:
         # like Sublime, the opened file becomes the active view
         self.opened_files.append(file_name)
         self.active_view_instance = FakeView(file_name)
+
+    def run_command(self, command, args=None):
+        self.commands.append(command)
 
     def show_quick_panel(self, items, on_done, placeholder=None):
         self.quick_panel = {"items": items, "on_done": on_done}

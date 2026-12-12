@@ -6,6 +6,8 @@ from support import sidebar_favorites
 from support.fakes import FakeView, FakeWindow
 from support.sidebar_favorites_test_case import SidebarFavoritesTestCase
 
+import sublime
+
 
 class MarkCommandTest(SidebarFavoritesTestCase):
 
@@ -38,6 +40,15 @@ class MarkCommandTest(SidebarFavoritesTestCase):
         self.assertEqual(self.favorites_tree(), ["x.php"])
         self.assertEqual(os.readlink(self.favorite_link("x.php")), project_file)
         self.assertEqual(self.last_status_message(), "SidebarFavorites: marked as favorite")
+        self.assertEqual(self.window.commands, ["refresh_folder_list"])
+
+    def test_refresh_can_be_turned_off(self):
+        sublime.user_settings["SidebarFavorites.sublime-settings"] = {"refresh_folders_after_change": False}
+
+        self.mark_command.run(files=[self.create_project_file("x.php")])
+
+        self.assertEqual(self.favorites_tree(), ["x.php"])
+        self.assertEqual(self.window.commands, [])
 
     def test_conflict_asks_for_a_name(self):
         project_files = [self.create_project_file("app/admin/index.php"), self.create_project_file("web/admin/index.php")]
@@ -47,6 +58,7 @@ class MarkCommandTest(SidebarFavoritesTestCase):
         self.assertEqual(self.favorites_tree(), ["index.php"])
         self.assertEqual(self.window.input_panel["caption"], "Name taken in (no group), new name:")
         self.assertEqual(self.window.input_panel["initial_text"], "index.php")
+        self.assertEqual(self.window.commands, [])
 
     def test_conflict_with_own_name(self):
         web_project_file = self.create_project_file("web/admin/index.php")
@@ -83,6 +95,7 @@ class MarkCommandTest(SidebarFavoritesTestCase):
 
         self.assertEqual(self.favorites_tree(), ["index.php"])
         self.assertEqual(self.last_status_message(), "SidebarFavorites: cancelled, the remaining files are unchanged")
+        self.assertEqual(self.window.commands, ["refresh_folder_list"])
 
     def test_mark_active_file(self):
         self.window.active_view_instance = FakeView(self.create_project_file("x.php"))

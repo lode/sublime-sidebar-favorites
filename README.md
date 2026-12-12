@@ -33,6 +33,8 @@ Add keyboard shortcuts via `Preferences > Key Bindings`:
 ]
 ```
 
+Adjust settings via `Preferences > Package Settings > SidebarFavorites > Settings`.
+
 ### Limitations
 
 The favorite and the original file stay as separate files.

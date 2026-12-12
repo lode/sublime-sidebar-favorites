@@ -21,6 +21,7 @@ class SidebarFavoritesTestCase(unittest.TestCase):
 
         sublime.packages_directory = os.path.join(self.root_directory, "config", "Packages")
         sublime.status_messages.clear()
+        sublime.user_settings.clear()
 
         self.project_directory = os.path.join(self.root_directory, "project")
         os.makedirs(self.project_directory)

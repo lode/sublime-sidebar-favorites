@@ -14,6 +14,9 @@ class ChangeCommandTest(SidebarFavoritesTestCase):
         self.project_file = self.create_project_file("app/x.php")
         self.mark_command.run(files=[self.project_file])
 
+        # only count the commands of the test itself
+        self.window.commands.clear()
+
     def change_to_new_group(self, files, typed_group_name):
         self.change_command.run(files=files)
         self.choose_in_quick_panel("+ new group…")
@@ -33,6 +36,7 @@ class ChangeCommandTest(SidebarFavoritesTestCase):
         self.assertEqual(self.favorites_tree(), ["Config/", "Config/x.php"])
         self.assertEqual(os.readlink(self.favorite_link("Config/x.php")), self.project_file)
         self.assertEqual(self.last_status_message(), "SidebarFavorites: changed to Config")
+        self.assertEqual(self.window.commands, ["refresh_folder_list"])
 
     def test_change_to_existing_group(self):
         os.makedirs(self.favorite_link("Config"))

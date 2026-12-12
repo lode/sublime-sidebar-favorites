@@ -1,0 +1,7 @@
+{
+    // experimental
+    // refresh the sidebar after each favorite action, a like `Project: Refresh Folders`
+    // turn on if you experience odd behavior where favorite changes don't seem to take effect
+    // note: a refresh re-scans all project directories, not only the favorites directory
+    "refresh_folders_after_change": false
+}
