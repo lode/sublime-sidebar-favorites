@@ -54,4 +54,9 @@ class FakeWindow:
         self.quick_panel = {"items": items, "on_done": on_done}
 
     def show_input_panel(self, caption, initial_text, on_done, on_change, on_cancel):
-        self.input_panel = {"caption": caption, "on_done": on_done}
+        self.input_panel = {
+            "caption": caption,
+            "initial_text": initial_text,
+            "on_done": on_done,
+            "on_cancel": on_cancel,
+        }

@@ -54,9 +54,7 @@ There is no other storage: this directory is the whole state.
         .env -> /path/to/.env        (inside a group)
 ```
 
-When two favorites in the same group have the same name, the new one gets a prefix.
-E.g. `admin › index.php`, based on the parent folders needed to resolve the conflict.
-The real file name stays at the end, so syntax detection keeps working.
+When two favorites in the same group would use the same name, it prompts for a new name.
 
 
 ## Future improvements

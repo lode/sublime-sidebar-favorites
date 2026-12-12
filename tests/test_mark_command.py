@@ -34,12 +34,50 @@ class MarkCommandTest(SidebarFavoritesTestCase):
         self.assertEqual(os.readlink(self.favorite_link("x.php")), project_file)
         self.assertEqual(self.last_status_message(), "SidebarFavorites: marked as favorite")
 
-    def test_mark_multiple_files_with_conflicting_names(self):
+    def test_conflict_asks_for_a_name(self):
         project_files = [self.create_project_file("app/admin/index.php"), self.create_project_file("web/admin/index.php")]
 
         self.mark_command.run(files=project_files)
 
-        self.assertEqual(self.favorites_tree(), ["admin › index.php", "index.php"])
+        self.assertEqual(self.favorites_tree(), ["index.php"])
+        self.assertEqual(self.window.input_panel["caption"], "Name taken in (no group), new name:")
+        self.assertEqual(self.window.input_panel["initial_text"], "index.php")
+
+    def test_conflict_with_own_name(self):
+        web_project_file = self.create_project_file("web/admin/index.php")
+        self.mark_command.run(files=[self.create_project_file("app/admin/index.php"), web_project_file])
+
+        self.window.input_panel["on_done"]("index (web).php")
+
+        self.assertEqual(self.favorites_tree(), ["index (web).php", "index.php"])
+        self.assertEqual(os.readlink(self.favorite_link("index (web).php")), web_project_file)
+        self.assertEqual(self.last_status_message(), "SidebarFavorites: marked as favorite")
+
+    def test_conflict_with_taken_name_asks_again(self):
+        self.mark_command.run(files=[self.create_project_file("app/index.php"), self.create_project_file("web/index.php")])
+
+        self.window.input_panel["on_done"]("index.php")
+
+        self.assertEqual(self.window.input_panel["caption"], "Invalid or taken name in (no group), new name:")
+        self.assertEqual(self.favorites_tree(), ["index.php"])
+
+    def test_conflict_with_broken_link_asks_for_a_name(self):
+        self.mark_command.run(files=[self.create_project_file("app/index.php")])
+        os.remove(os.path.join(self.project_directory, "app/index.php"))
+
+        self.mark_command.run(files=[self.create_project_file("web/index.php")])
+
+        self.assertEqual(self.window.input_panel["caption"], "Name taken in (no group), new name:")
+
+    def test_conflict_cancelled_leaves_remaining_files_unmarked(self):
+        self.mark_command.run(files=[
+            self.create_project_file("app/index.php"), self.create_project_file("web/index.php"), self.create_project_file("y.php"),
+        ])
+
+        self.window.input_panel["on_cancel"]()
+
+        self.assertEqual(self.favorites_tree(), ["index.php"])
+        self.assertEqual(self.last_status_message(), "SidebarFavorites: cancelled, the remaining files are unchanged")
 
     def test_mark_active_file(self):
         self.window.active_view_instance = FakeView(self.create_project_file("x.php"))

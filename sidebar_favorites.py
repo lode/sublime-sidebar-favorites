@@ -4,6 +4,7 @@
 # - `selected_file`: a file from the sidebar or the active view, either of the above
 # - `sublime_project_file`: the `.sublime-project` file of the window
 
+import functools
 import hashlib
 import os
 
@@ -13,7 +14,6 @@ import sublime_plugin
 DIRECTORY_NAME = "★ Favorites"
 NO_GROUP_LABEL = "(no group)"
 NEW_GROUP_LABEL = "+ new group…"
-FILE_CONFLICT_SEPARATOR = " › "
 
 
 def is_inside_directory(path, directory):
@@ -50,23 +50,50 @@ def favorite_links_for(favorites_directory, selected_file):
     return favorite_links
 
 
-def unique_link_name(destination_directory, project_file):
-    project_file_name = os.path.basename(project_file)
-    parent_directory_names = [part for part in os.path.dirname(project_file).split(os.sep) if part]
+def is_valid_name(name):
+    # a single, real file or directory name: nothing that leaves the directory or nests deeper
+    valid = bool(name) and name not in (".", "..") and "/" not in name and os.sep not in name
 
-    # prefix the fewest parent directories needed
-    # keeping the real name (and so its extension, for syntax detection) at the end
-    # `lexists` also counts broken links, which would otherwise block the symlink call
-    link_name = project_file_name
-    prefix_depth = 0
-    while os.path.lexists(os.path.join(destination_directory, link_name)):
-        prefix_depth += 1
-        if prefix_depth > len(parent_directory_names):
-            raise FileExistsError("No unique name for {} in {}".format(project_file, destination_directory))
+    return valid
 
-        link_name = FILE_CONFLICT_SEPARATOR.join(parent_directory_names[-prefix_depth:] + [project_file_name])
 
-    return link_name
+def place_favorite_links(window, favorite_placements, destination_directory, destination_label, finished_status_message):
+    # `favorite_placements`: `(link_name, place_link)` pairs, where `place_link(link_path)` creates or moves the link
+    # one at a time: a name conflict waits for the input panel before moving on
+    if not favorite_placements:
+        sublime.status_message(finished_status_message)
+        return
+
+    link_name, place_link = favorite_placements[0]
+    remaining_favorite_placements = favorite_placements[1:]
+
+    def place(link_name):
+        place_link(os.path.join(destination_directory, link_name))
+        place_favorite_links(
+            window, remaining_favorite_placements, destination_directory, destination_label, finished_status_message,
+        )
+
+    def ask_link_name(caption, initial_link_name):
+        window.show_input_panel(caption, initial_link_name, on_done, None, on_cancel)
+
+    def on_done(typed_link_name):
+        # an invalid or taken name asks again, keeping what was typed
+        typed_link_name = typed_link_name.strip()
+        if not is_valid_name(typed_link_name) or os.path.lexists(os.path.join(destination_directory, typed_link_name)):
+            ask_link_name("Invalid or taken name in {}, new name:".format(destination_label), typed_link_name)
+            return
+
+        place(typed_link_name)
+
+    def on_cancel():
+        sublime.status_message("SidebarFavorites: cancelled, the remaining files are unchanged")
+
+    # `lexists` also counts broken links, which would otherwise block creating or moving the link
+    if os.path.lexists(os.path.join(destination_directory, link_name)):
+        ask_link_name("Name taken in {}, new name:".format(destination_label), link_name)
+        return
+
+    place(link_name)
 
 
 def get_selected_files(window, files):
@@ -149,12 +176,14 @@ class SidebarFavoritesMarkCommand(sublime_plugin.WindowCommand):
             sublime_project_folders.insert(0, {"name": DIRECTORY_NAME, "path": favorites_directory, "follow_symlinks": True})
             self.window.set_project_data(sublime_project_data)
 
-        for available_project_file in available_project_files:
-            project_file = os.path.abspath(available_project_file)
-            link_name = unique_link_name(favorites_directory, project_file)
-            os.symlink(project_file, os.path.join(favorites_directory, link_name))
-
-        sublime.status_message("SidebarFavorites: marked as favorite")
+        project_files = [os.path.abspath(available_project_file) for available_project_file in available_project_files]
+        favorite_placements = [
+            (os.path.basename(project_file), functools.partial(os.symlink, project_file))
+            for project_file in project_files
+        ]
+        place_favorite_links(
+            self.window, favorite_placements, favorites_directory, NO_GROUP_LABEL, "SidebarFavorites: marked as favorite",
+        )
 
     def available_project_files(self, selected_files, favorites_directory):
         # real files only: no directories, no favorite links, not favorited yet
@@ -217,10 +246,7 @@ class SidebarFavoritesChangeCommand(sublime_plugin.WindowCommand):
         self.window.show_quick_panel(quick_panel_items, on_done, placeholder="Change group")
 
     def change(self, favorite_links, favorites_directory, group_name):
-        # a group name must be a single, real directory name
-        if group_name is not None and (
-            not group_name or group_name in (".", "..") or "/" in group_name or os.sep in group_name
-        ):
+        if group_name is not None and not is_valid_name(group_name):
             sublime.status_message("SidebarFavorites: invalid group name")
             return
 
@@ -232,17 +258,17 @@ class SidebarFavoritesChangeCommand(sublime_plugin.WindowCommand):
 
         os.makedirs(destination_directory, exist_ok=True)
 
-        # the name is recalculated for the destination, so a prefix may disappear
+        # keep the current name: the file's own name or a hand-written one
         # a favorite link already in the destination stays as it is
-        for favorite_link in favorite_links:
-            if os.path.dirname(favorite_link) == destination_directory:
-                continue
-
-            project_file = os.readlink(favorite_link)
-            link_name = unique_link_name(destination_directory, project_file)
-            os.rename(favorite_link, os.path.join(destination_directory, link_name))
-
-        sublime.status_message("SidebarFavorites: changed to {}".format(group_name or NO_GROUP_LABEL))
+        favorite_placements = [
+            (os.path.basename(favorite_link), functools.partial(os.rename, favorite_link))
+            for favorite_link in favorite_links
+            if os.path.dirname(favorite_link) != destination_directory
+        ]
+        place_favorite_links(
+            self.window, favorite_placements, destination_directory, group_name or NO_GROUP_LABEL,
+            "SidebarFavorites: changed to {}".format(group_name or NO_GROUP_LABEL),
+        )
 
     def is_visible(self, files=None):
         # if currently marked as favorite

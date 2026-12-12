@@ -24,49 +24,6 @@ class IsInsideDirectoryTest(unittest.TestCase):
         self.assertFalse(sidebar_favorites.is_inside_directory("/a/favorites/../x.php", "/a/favorites"))
 
 
-class UniqueLinkNameTest(SidebarFavoritesTestCase):
-
-    def setUp(self):
-        super().setUp()
-        os.makedirs(self.favorites_directory)
-
-    def create_link(self, link_name, project_file="/nowhere"):
-        os.symlink(project_file, self.favorite_link(link_name))
-
-    def test_without_conflict_keeps_file_name(self):
-        link_name = sidebar_favorites.unique_link_name(self.favorites_directory, "/app/admin/index.php")
-
-        self.assertEqual(link_name, "index.php")
-
-    def test_conflict_adds_parent_directory(self):
-        self.create_link("index.php")
-
-        link_name = sidebar_favorites.unique_link_name(self.favorites_directory, "/app/admin/index.php")
-
-        self.assertEqual(link_name, "admin › index.php")
-
-    def test_second_conflict_adds_two_parent_directories(self):
-        self.create_link("index.php")
-        self.create_link("admin › index.php")
-
-        link_name = sidebar_favorites.unique_link_name(self.favorites_directory, "/app/admin/index.php")
-
-        self.assertEqual(link_name, "app › admin › index.php")
-
-    def test_broken_link_counts_as_conflict(self):
-        self.create_link("index.php", "/does/not/exist")
-
-        link_name = sidebar_favorites.unique_link_name(self.favorites_directory, "/app/admin/index.php")
-
-        self.assertEqual(link_name, "admin › index.php")
-
-    def test_without_parent_directories_left_raises(self):
-        self.create_link("index.php")
-
-        with self.assertRaises(FileExistsError):
-            sidebar_favorites.unique_link_name(self.favorites_directory, "/index.php")
-
-
 class GetFavoritesDirectoryTest(SidebarFavoritesTestCase):
 
     def test_without_project_returns_none(self):
