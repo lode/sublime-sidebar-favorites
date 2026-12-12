@@ -4,10 +4,8 @@ Manage favorite files in Sublime Text's sidebar.
 
 This allows to keep files close without keeping them open cluttering the open tabs list.
 
+![Sublime's sidebar with favorites as a regular directory, and a few favorites organized in groups](screenshot.png)
 
-## Installation
-
-Copy the `SidebarFavorites` folder into your Packages folder (`Preferences → Browse Packages…`, usually `~/.config/sublime-text/Packages/`).
 Requires Sublime Text 4.
 
 
@@ -51,14 +49,15 @@ There is no other storage: this directory is the whole state.
 
 ```
 ~/.config/sublime-text/SidebarFavorites/<project-name>-<hash>/
-    Foo.php  -> /path/to/app/Foo.php (no group)
-    Config/                          (a group)
-        .env -> /path/to/.env        (inside a group)
+  Foo.php  ->  /path/to/app/Foo.php  (no group)
+  Config/                            (a group)
+    .env   ->  /path/to/.env         (inside a group)
 ```
 
 When two favorites in the same group would use the same name, it prompts for a new name.
 
-The project's settings file is adjusted to add the favorites directory, and to not index it so some go-to functions exclude it.
+The project's settings file is adjusted to add the favorites directory.
+And to not index it so some go-to functions exclude the favorites.
 
 
 ## Future improvements
@@ -66,6 +65,8 @@ The project's settings file is adjusted to add the favorites directory, and to n
 - Currently 'Goto Anything' will show both the favorite and the original
 - Currently the favorite file is shown as opened from the favorite location instead of the original location
 - Currently favorites break when renamed/moving/deleting the original files
+- Currently the options are not available in the tab menu's right-click
+- Currently split layouts are not supported
 
 Contributions welcome.
 
@@ -73,3 +74,4 @@ Contributions welcome.
 ## Development
 
 - Run tests: `ddev exec python3 -m unittest discover -s tests`
+- Release: create a new tag
