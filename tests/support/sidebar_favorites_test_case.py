@@ -60,6 +60,9 @@ class SidebarFavoritesTestCase(unittest.TestCase):
 
         return sorted(favorites_tree)
 
+    def turn_on_refresh(self):
+        sublime.user_settings["SidebarFavorites.sublime-settings"] = {"refresh_folders_after_change": True}
+
     def last_status_message(self):
         last_status_message = sublime.status_messages[-1] if sublime.status_messages else None
 

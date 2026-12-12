@@ -14,16 +14,12 @@ class RemoveCommandTest(SidebarFavoritesTestCase):
         self.project_file = self.create_project_file("app/x.php")
         self.mark_command.run(files=[self.project_file])
 
-        # only count the commands of the test itself
-        self.window.commands.clear()
-
     def test_remove_via_favorite_link_keeps_project_file(self):
         self.remove_command.run(files=[self.favorite_link("x.php")])
 
         self.assertEqual(self.favorites_tree(), [])
         self.assertTrue(os.path.isfile(self.project_file))
         self.assertEqual(self.last_status_message(), "SidebarFavorites: removed as favorite")
-        self.assertEqual(self.window.commands, ["refresh_folder_list"])
 
     def test_remove_via_project_file_removes_all_its_links(self):
         os.makedirs(self.favorite_link("Config"))
@@ -40,6 +36,13 @@ class RemoveCommandTest(SidebarFavoritesTestCase):
         self.remove_command.run()
 
         self.assertEqual(self.favorites_tree(), [])
+
+    def test_refresh_when_turned_on(self):
+        self.turn_on_refresh()
+
+        self.remove_command.run(files=[self.favorite_link("x.php")])
+
+        self.assertEqual(self.window.commands, ["refresh_folder_list"])
 
     def test_not_a_favorite_shows_status_message(self):
         self.remove_command.run(files=[self.create_project_file("other.php")])
