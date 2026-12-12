@@ -9,6 +9,14 @@ This allows to keep files close without keeping them open cluttering the open ta
 Requires Sublime Text 4 and Linux/Mac.
 
 
+## Installation
+
+The package is pending being registered in packagecontrol.io.
+
+Until then: copy the `SidebarFavorites` folder into your Packages folder:
+`Preferences → Browse Packages…`, usually `~/.config/sublime-text/Packages/`.
+
+
 ## Usage
 
 Search for 'Sidebar favorites' in the command palette, or right click a file to:
