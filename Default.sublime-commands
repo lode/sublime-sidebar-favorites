@@ -4,7 +4,7 @@
     { "caption": "Sidebar Favorites: remove as favorite", "command": "sidebar_favorites_remove" },
     { "caption": "Sidebar Favorites: open original", "command": "sidebar_favorites_open_original" },
     {
-        "caption": "Preferences: Sidebar Favorites Settings",
+        "caption": "Preferences: SidebarFavorites Settings",
         "command": "edit_settings",
         "args": {
             "base_file": "${packages}/SidebarFavorites/SidebarFavorites.sublime-settings",
