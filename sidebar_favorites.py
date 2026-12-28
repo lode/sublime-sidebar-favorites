@@ -272,7 +272,7 @@ class SidebarFavoritesChangeCommand(sublime_plugin.WindowCommand):
             if os.path.isdir(os.path.join(favorites_directory, entry_name))
             and not os.path.islink(os.path.join(favorites_directory, entry_name))
         ]
-        quick_panel_items = [NO_GROUP_LABEL] + group_names + [NEW_GROUP_LABEL]
+        quick_panel_items = [NEW_GROUP_LABEL] + group_names + [NO_GROUP_LABEL]
 
         def on_done(index):
             if index < 0:

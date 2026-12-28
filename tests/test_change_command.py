@@ -19,13 +19,13 @@ class ChangeCommandTest(SidebarFavoritesTestCase):
         self.choose_in_quick_panel("+ new group…")
         self.window.input_panel["on_done"](typed_group_name)
 
-    def test_quick_panel_lists_no_group_sorted_groups_and_new_group(self):
+    def test_quick_panel_lists_new_group_sorted_groups_and_no_group(self):
         os.makedirs(self.favorite_link("beta"))
         os.makedirs(self.favorite_link("Alpha"))
 
         self.change_command.run(files=[self.favorite_link("x.php")])
 
-        self.assertEqual(self.window.quick_panel["items"], ["(no group)", "Alpha", "beta", "+ new group…"])
+        self.assertEqual(self.window.quick_panel["items"], ["+ new group…", "Alpha", "beta", "(no group)"])
 
     def test_change_to_new_group(self):
         self.change_to_new_group([self.favorite_link("x.php")], "  Config ")
