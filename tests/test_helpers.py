@@ -55,24 +55,24 @@ class GetSelectedFilesTest(SidebarFavoritesTestCase):
     def test_sidebar_files_win_over_active_view(self):
         self.window.active_view_instance = FakeView("/active.php")
 
-        selected_files = sidebar_favorites.get_selected_files(self.window, ["/a.php", "/b.php"])
+        selected_files = sidebar_favorites.get_selected_files(self.window, ["/a.php", "/b.php"], {})
 
         self.assertEqual(selected_files, ["/a.php", "/b.php"])
 
     def test_active_view_without_sidebar_files(self):
         self.window.active_view_instance = FakeView("/active.php")
 
-        selected_files = sidebar_favorites.get_selected_files(self.window, None)
+        selected_files = sidebar_favorites.get_selected_files(self.window, None, {})
 
         self.assertEqual(selected_files, ["/active.php"])
 
     def test_without_active_view(self):
-        self.assertEqual(sidebar_favorites.get_selected_files(self.window, None), [])
+        self.assertEqual(sidebar_favorites.get_selected_files(self.window, None, {}), [])
 
     def test_unsaved_active_view(self):
         self.window.active_view_instance = FakeView(None)
 
-        self.assertEqual(sidebar_favorites.get_selected_files(self.window, None), [])
+        self.assertEqual(sidebar_favorites.get_selected_files(self.window, None, {}), [])
 
 
 class FavoriteLinksForTest(SidebarFavoritesTestCase):

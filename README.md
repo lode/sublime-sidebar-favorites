@@ -48,6 +48,16 @@ They can both appear in open tabs, searches, some go-to commands, etc.
 
 To limit the impact a bit, it is best to open the original file (via right click or command).
 
+### Menus
+
+By default commands are added to the sidebar, tab, and file context menus.
+The file context menu is used mostly for easy access for users which don't use topbar tabs.
+If you use topbar tabs and don't want the file context menu, you can disable it:
+
+- Open the packages directory via `Preferences > Browse Packages…`.
+- Create a `SidebarFavorites` directory and a `Context.sublime-menu` file inside of it.
+- Fill that file with only `[]` to disable the file context menu.
+
 
 ## Implementation details
 
@@ -73,7 +83,6 @@ And to not index it so some go-to functions exclude the favorites.
 - Currently 'Goto Anything' will show both the favorite and the original
 - Currently the favorite file is shown as opened from the favorite location instead of the original location
 - Currently favorites break when renamed/moving/deleting the original files
-- Currently the options are not available in the tab menu's right-click
 - Currently split layouts are not supported
 - Currently Windows is not supported
 

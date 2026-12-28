@@ -1,8 +1,11 @@
 # naming:
 # - `favorite_link`: a symlink inside the favorites directory
 # - `project_file`: a real file, the target of a favorite link
-# - `selected_file`: a file from the sidebar or the active view, either of the above
+# - `selected_file`: a file from the sidebar, a clicked tab or the active view, either of the above
 # - `sublime_project_file`: the `.sublime-project` file of the window
+# - `group`: a group of favorites, a directory inside the favorites directory
+# - `layout_group`: Sublime's own `group`, a pane of the window layout
+# - `clicked_tab`: the `group` (layout group) and `index` args Sublime fills in for the tab menu, empty elsewhere
 
 import functools
 import hashlib
@@ -109,10 +112,19 @@ def place_favorite_links(window, favorite_placements, destination_directory, des
     place(link_name)
 
 
-def get_selected_files(window, files):
-    # files from the sidebar menu, otherwise the active file (editor menu, keybindings, Command Palette)
+def get_selected_files(window, files, clicked_tab):
+    # files from the sidebar menu, the clicked tab from the tab menu,
+    # otherwise the active file (editor menu, keybindings, Command Palette)
     if files:
         return files
+
+    if clicked_tab:
+        # never fall back to the active file: that is a different file than the clicked one
+        clicked_sheet = get_clicked_sheet(window, clicked_tab)
+        if not clicked_sheet or not clicked_sheet.file_name():
+            return []
+
+        return [clicked_sheet.file_name()]
 
     active_view = window.active_view()
     if not active_view or not active_view.file_name():
@@ -121,6 +133,17 @@ def get_selected_files(window, files):
     active_files = [active_view.file_name()]
 
     return active_files
+
+
+def get_clicked_sheet(window, clicked_tab):
+    # the right-clicked tab, which is not necessarily the active one
+    layout_group = clicked_tab["group"]
+    tab_index = clicked_tab["index"]
+    sheets = window.sheets_in_group(layout_group) if layout_group >= 0 else []
+    if not 0 <= tab_index < len(sheets):
+        return None
+
+    return sheets[tab_index]
 
 
 def get_favorites_directory(window):
@@ -146,14 +169,14 @@ def require_favorites_directory(window):
     return favorites_directory
 
 
-def get_selected_favorite_links(window, files):
+def get_selected_favorite_links(window, files, clicked_tab):
     favorites_directory = get_favorites_directory(window)
     if not favorites_directory:
         return []
 
     favorite_links = [
         favorite_link
-        for selected_file in get_selected_files(window, files)
+        for selected_file in get_selected_files(window, files, clicked_tab)
         for favorite_link in favorite_links_for(favorites_directory, selected_file)
     ]
 
@@ -163,12 +186,13 @@ def get_selected_favorite_links(window, files):
 class SidebarFavoritesMarkCommand(sublime_plugin.WindowCommand):
     # mark project files as favorite, without a group
 
-    def run(self, files=None):
+    def run(self, files=None, **clicked_tab):
         favorites_directory = require_favorites_directory(self.window)
         if not favorites_directory:
             return
 
-        available_project_files = self.available_project_files(get_selected_files(self.window, files), favorites_directory)
+        selected_files = get_selected_files(self.window, files, clicked_tab)
+        available_project_files = self.available_project_files(selected_files, favorites_directory)
         if not available_project_files:
             sublime.status_message("SidebarFavorites: no file to mark, or already a favorite")
             return
@@ -217,26 +241,27 @@ class SidebarFavoritesMarkCommand(sublime_plugin.WindowCommand):
 
         return available_project_files
 
-    def is_visible(self, files=None):
+    def is_visible(self, files=None, **clicked_tab):
         favorites_directory = get_favorites_directory(self.window)
+        selected_files = get_selected_files(self.window, files, clicked_tab)
 
         # without a project, stay visible so the status message can explain why it fails
         if not favorites_directory:
-            return bool(get_selected_files(self.window, files))
+            return bool(selected_files)
 
         # if not yet favorited
-        return bool(self.available_project_files(get_selected_files(self.window, files), favorites_directory))
+        return bool(self.available_project_files(selected_files, favorites_directory))
 
 
 class SidebarFavoritesChangeCommand(sublime_plugin.WindowCommand):
     # change the group of a favorite, chosen in a quick panel
 
-    def run(self, files=None):
+    def run(self, files=None, **clicked_tab):
         favorites_directory = require_favorites_directory(self.window)
         if not favorites_directory:
             return
 
-        favorite_links = get_selected_favorite_links(self.window, files)
+        favorite_links = get_selected_favorite_links(self.window, files, clicked_tab)
         if not favorite_links:
             sublime.status_message("SidebarFavorites: not a favorite")
             return
@@ -291,20 +316,20 @@ class SidebarFavoritesChangeCommand(sublime_plugin.WindowCommand):
             "SidebarFavorites: changed to {}".format(group_name or NO_GROUP_LABEL),
         )
 
-    def is_visible(self, files=None):
+    def is_visible(self, files=None, **clicked_tab):
         # if currently marked as favorite
-        return bool(get_selected_favorite_links(self.window, files))
+        return bool(get_selected_favorite_links(self.window, files, clicked_tab))
 
 
 class SidebarFavoritesRemoveCommand(sublime_plugin.WindowCommand):
     # remove favorites: delete only the favorite links, never the project files
 
-    def run(self, files=None):
+    def run(self, files=None, **clicked_tab):
         favorites_directory = require_favorites_directory(self.window)
         if not favorites_directory:
             return
 
-        favorite_links = get_selected_favorite_links(self.window, files)
+        favorite_links = get_selected_favorite_links(self.window, files, clicked_tab)
         if not favorite_links:
             sublime.status_message("SidebarFavorites: not a favorite")
             return
@@ -322,27 +347,34 @@ class SidebarFavoritesRemoveCommand(sublime_plugin.WindowCommand):
         refresh_sidebar(self.window)
         sublime.status_message("SidebarFavorites: removed as favorite")
 
-    def is_visible(self, files=None):
+    def is_visible(self, files=None, **clicked_tab):
         # if currently marked as favorite
-        return bool(get_selected_favorite_links(self.window, files))
+        return bool(get_selected_favorite_links(self.window, files, clicked_tab))
 
 
 class SidebarFavoritesOpenOriginalCommand(sublime_plugin.WindowCommand):
     # open the project file of a favorite link, instead of the link itself
 
-    def run(self, files=None):
+    def run(self, files=None, **clicked_tab):
         favorites_directory = require_favorites_directory(self.window)
         if not favorites_directory:
             return
 
-        favorite_links = self.selected_favorite_links(files, favorites_directory)
+        favorite_links = self.selected_favorite_links(files, clicked_tab, favorites_directory)
         if not favorite_links:
             sublime.status_message("SidebarFavorites: not opened via a favorite")
             return
 
-        # outside the sidebar it acts on the active view,
-        # which has to be remembered before opening the original changes the active view
-        link_view = None if files else self.window.active_view()
+        # outside the sidebar it acts on the view of the clicked tab or the active view,
+        # which has to be remembered before opening the original changes the tabs and the active view
+        link_view = None
+        layout_group = -1
+        if clicked_tab:
+            # open the original in the same pane as the clicked tab
+            link_view = get_clicked_sheet(self.window, clicked_tab).view()
+            layout_group = clicked_tab["group"]
+        elif not files:
+            link_view = self.window.active_view()
 
         opened_project_files = []
         for favorite_link in favorite_links:
@@ -352,7 +384,7 @@ class SidebarFavoritesOpenOriginalCommand(sublime_plugin.WindowCommand):
                 sublime.status_message("SidebarFavorites: original no longer exists: {}".format(project_file))
                 continue
 
-            self.window.open_file(project_file)
+            self.window.open_file(project_file, group=layout_group)
             opened_project_files.append(project_file)
 
         if not link_view or not opened_project_files:
@@ -365,19 +397,19 @@ class SidebarFavoritesOpenOriginalCommand(sublime_plugin.WindowCommand):
 
         link_view.close()
 
-    def selected_favorite_links(self, files, favorites_directory):
+    def selected_favorite_links(self, files, clicked_tab, favorites_directory):
         # only favorite links themselves: a project file already is the original
         favorite_links = [
-            selected_file for selected_file in get_selected_files(self.window, files)
+            selected_file for selected_file in get_selected_files(self.window, files, clicked_tab)
             if is_inside_directory(selected_file, favorites_directory) and os.path.islink(selected_file)
         ]
 
         return favorite_links
 
-    def is_visible(self, files=None):
+    def is_visible(self, files=None, **clicked_tab):
         favorites_directory = get_favorites_directory(self.window)
         if not favorites_directory:
             return False
 
         # if opened via a favorite link
-        return bool(self.selected_favorite_links(files, favorites_directory))
+        return bool(self.selected_favorite_links(files, clicked_tab, favorites_directory))
