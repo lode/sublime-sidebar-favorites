@@ -6,15 +6,12 @@ This allows to keep files close without keeping them open cluttering the open ta
 
 ![Sublime's sidebar with favorites as a regular directory, and a few favorites organized in groups](screenshot.png)
 
-Requires Sublime Text 4 and Linux/Mac.
-
 
 ## Installation
 
-The package is pending being registered in packagecontrol.io.
+Install via `Tools > Command Palette… > Package Control: Install Package` and search for `SidebarFavorites`.
 
-Until then: copy the `SidebarFavorites` folder into your Packages folder:
-`Preferences → Browse Packages…`, usually `~/.config/sublime-text/Packages/`.
+Requires Sublime Text 4 and Linux/Mac and Package Control.
 
 
 ## Usage
@@ -93,3 +90,12 @@ Contributions welcome.
 
 - Run tests: `ddev exec python3 -m unittest discover -s tests`
 - Release: create a new tag
+
+
+## References
+
+- [Installing Package Control](https://packagecontrol.io/installation)
+- [SidebarFavorites package on packagecontrol.io](https://packagecontrol.io/packages/SidebarFavorites)
+- [SidebarFavorites package on packages.sublimetext.com](https://packages.sublimetext.com/packages/SidebarFavorites)
+- Alternative package [FavoriteFiles](https://packagecontrol.io/packages/FavoriteFiles) manages favorites in a list inside the command palette
+- Alternative package [Favorites](https://packagecontrol.io/packages/Favorites) manages favorites in an extra sidebar on the right
